@@ -124,9 +124,10 @@ const nextGen = () => Date.now() * 1000 + (genSeq++ % 1000);
 // 떠 있으면 첨부 변환을 kordoc CLI에 위임(표→마크다운, pdf·구형 hwp까지)하고
 // 검토 모드에 공문 표기법 lint를 얹는다. 없으면 내장 파서만으로 동작 (설정 불요, 자동 감지).
 const KORDOC_URL = 'http://127.0.0.1:8531';
+// 아래 두 fetch 의 평문 http 는 루프백(127.0.0.1) 한정이라 전송 구간이 없다. (Semgrep 오탐)
 async function kordocHealth() {
   try {
-    const res = await fetch(`${KORDOC_URL}/health`, { signal: AbortSignal.timeout(800) });
+    const res = await fetch(`${KORDOC_URL}/health`, { signal: AbortSignal.timeout(800) }); // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
     return res.ok && (await res.json()).ok === true;
   } catch { return false; }
 }
@@ -134,7 +135,7 @@ async function kordocHealth() {
 // kordoc lint — 날짜·시간·금액·붙임 표기 등 행정업무운영 편람 규칙 기반의 결정적 검수.
 // LLM 오탈자와 달리 룰 기반이라 허위 지적이 없다. 실패는 조용히 빈 배열 (부가 기능).
 async function kordocLint(bodyText) {
-  const res = await fetch(`${KORDOC_URL}/lint`, {
+  const res = await fetch(`${KORDOC_URL}/lint`, { // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
     method: 'POST',
     body: bodyText,
     signal: AbortSignal.timeout(20000),
